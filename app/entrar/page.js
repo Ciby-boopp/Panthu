@@ -76,10 +76,11 @@ export default function Entrar() {
         else { setReenviar(''); setMsg({ t: 'erro', m: 'E-mail ou senha incorretos.' }); }
       } else { router.replace('/app'); router.refresh(); return; }
     } else if (modo === 'cadastro') {
+      if (f.get('diretrizes') !== 'on') { setMsg({ t: 'erro', m: 'Para criar a conta, é preciso aceitar as Diretrizes da Comunidade.' }); setC(false); return; }
       if (!senhaForte(senha)) { setMsg({ t: 'erro', m: SENHA_REGRA }); setC(false); return; }
       const { data, error } = await sb.auth.signUp({
         email, password: senha,
-        options: { emailRedirectTo: `${location.origin}/auth/callback?next=/app`, data: { nome: String(f.get('nome')).trim(), telefone: String(f.get('telefone')).trim() } }
+        options: { emailRedirectTo: `${location.origin}/auth/callback?next=/app`, data: { nome: String(f.get('nome')).trim(), telefone: String(f.get('telefone')).trim(), aceitou_diretrizes_em: new Date().toISOString() } }
       });
       if (error) setMsg({ t: 'erro', m: motivoCadastro(error) });
       else if (data.session) { router.replace('/app'); router.refresh(); return; }
@@ -103,6 +104,12 @@ export default function Entrar() {
           </>)}
           <div className="campo"><label htmlFor="email">E-mail</label><input id="email" name="email" type="email" required autoComplete="email" /></div>
           {modo !== 'recuperar' && <div className="campo"><label htmlFor="senha">Senha</label><SenhaInput id="senha" forte={modo === 'cadastro'} autoComplete={modo === 'login' ? 'current-password' : 'new-password'} /></div>}
+          {modo === 'cadastro' && (
+            <label className="campo" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14 }}>
+              <input type="checkbox" name="diretrizes" required style={{ width: 20, height: 20, marginTop: 2, flex: 'none' }} />
+              <span>Li e aceito as <a href="/diretrizes" target="_blank" rel="noopener noreferrer">Diretrizes da Comunidade</a> do Panthu.</span>
+            </label>
+          )}
           {msg && <div className={`msg ${msg.t}`} role="status">{msg.m}</div>}
           {reenviar && <button type="button" className="btn" style={{ width: '100%', marginBottom: 10 }} onClick={reenviarConfirmacao}>Reenviar e-mail de confirmação</button>}
           <button className="btn ouro" style={{ width: '100%' }} disabled={carregando}>
