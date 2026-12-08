@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Carta from './Carta';
 import TrucoEquipes, { ehCodigoEq, novoCodigoEq } from './TrucoEquipes';
 import GritoTruco from './GritoTruco';
-import { EFEITOS, definirVoz, destravarAudio, gritar, somPato, lerPrefs, salvarPrefs, vozLigada } from '@/lib/efeitosTruco';
+import { EFEITOS, definirVoz, destravarAudio, gritar, somPato, somPatoGravado, lerPrefs, salvarPrefs, vozLigada } from '@/lib/efeitosTruco';
 import { lerGrito } from '@/lib/gritoGravado';
 import { intensidade } from '@/lib/musicaJogos';
 import Link from 'next/link';
@@ -129,7 +129,7 @@ function TrucoOnline({ aoTerminar, auto, entrarEq }) {
       if (typeof a !== 'string' || !a.startsWith('data:audio/') || a.length > 200000) return;
       audioOp.current = { url: a, t: Date.now() };
     });
-    ch.on('broadcast', { event: 'pato' }, () => { if (vozLigada()) somPato(2); });
+    ch.on('broadcast', { event: 'pato' }, () => { if (vozLigada()) somPatoGravado(); });
     ch.on('broadcast', { event: 'riso' }, () => setRizada(Date.now()));
     if (lugar === 0) {
       ch.on('broadcast', { event: 'entrou' }, () => { if (!sRef.current) sRef.current = novoJogo(); publicar(); })
@@ -240,7 +240,7 @@ function MesaTruco({ s, seat, agir, nomes, onNovo, audioOp, enviarGrito, enviarP
       <div className="j-mao" aria-label={`Cartas de ${nomes[op]}`}>{s.maos[op].map((_, i) => <Carta key={i} baixo largura="52px" />)}</div>
       <div className="j-centro">
         <div className="j-reacoes">
-          <button type="button" className="pato-btn" aria-label="Fazer quá" title="Quá!" onClick={() => { destravarAudio(); if (vozLigada()) { somPato(2); enviarPato?.(); } }}>
+          <button type="button" className="pato-btn" aria-label="Fazer quá" title="Quá!" onClick={() => { destravarAudio(); if (vozLigada()) { somPatoGravado(); enviarPato?.(); } }}>
             <span aria-hidden="true">🦆</span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 8q4 4 0 8M10 5q7 7 0 14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
           </button>
           <button type="button" className="pato-btn riso-btn" aria-label="Mandar risada" title="Rir 😂" onClick={rir}><span aria-hidden="true">😂</span></button>

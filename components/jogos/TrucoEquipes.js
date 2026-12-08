@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Carta from './Carta';
 import GritoTruco from './GritoTruco';
-import { definirVoz, destravarAudio, somPato, vozLigada } from '@/lib/efeitosTruco';
+import { definirVoz, destravarAudio, somPatoGravado, vozLigada } from '@/lib/efeitosTruco';
 import { lerGrito } from '@/lib/gritoGravado';
 import { intensidade } from '@/lib/musicaJogos';
 import { criarCliente } from '@/lib/supabase/client';
@@ -105,7 +105,7 @@ function Sala({ n, aoTerminar, cod }) {
       if (typeof a !== 'string' || !a.startsWith('data:audio/') || a.length > 200000) return;
       audioOp.current = { url: a, t: Date.now() };
     });
-    ch.on('broadcast', { event: 'pato' }, () => { if (vozLigada()) somPato(2); });
+    ch.on('broadcast', { event: 'pato' }, () => { if (vozLigada()) somPatoGravado(); });
     ch.on('broadcast', { event: 'riso' }, () => setRizada(Date.now()));
     if (anfitriao) {
       ch.on('broadcast', { event: 'entrar' }, ({ payload }) => {
@@ -259,7 +259,7 @@ function Mesa({ s, seat, nomes, agir, onNovo, audioOp, enviarGrito, enviarPato, 
       </div>
       <div className="j-centro">
         <div className="j-reacoes">
-          <button type="button" className="pato-btn" aria-label="Fazer quá" title="Quá!" onClick={() => { destravarAudio(); if (vozLigada()) { somPato(2); enviarPato?.(); } }}><span aria-hidden="true">🦆</span></button>
+          <button type="button" className="pato-btn" aria-label="Fazer quá" title="Quá!" onClick={() => { destravarAudio(); if (vozLigada()) { somPatoGravado(); enviarPato?.(); } }}><span aria-hidden="true">🦆</span></button>
           <button type="button" className="pato-btn riso-btn" aria-label="Mandar risada" title="Rir 😂" onClick={rir}><span aria-hidden="true">😂</span></button>
         </div>
         <div className="j-vira"><small>Vira</small><Carta c={s.vira} largura="56px" /><small>Manilha: {manilhaDe(s.vira)}</small></div>
