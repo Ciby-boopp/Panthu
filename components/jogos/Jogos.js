@@ -19,7 +19,7 @@ import { criarCliente } from '@/lib/supabase/client';
 
 const JOGOS = [
   { id: 'xadrez', nome: 'Xadrez', desc: 'Regras oficiais. Contra o computador ou um amigo.', Comp: Xadrez },
-  { id: 'truco', nome: 'Truco', desc: 'Truco paulista: grite, aceite ou corra.', Comp: Truco },
+  { id: 'truco', nome: 'Truco', desc: 'Truco paulista: 1x1, 4 ou 6 jogadores. Grite, aceite ou corra.', Comp: Truco },
   { id: 'memoria', nome: 'Memória', desc: 'Ache os pares de figuras. Quem faz mais pares vence.', Comp: Memoria },
   { id: 'paciencia', nome: 'Paciência', desc: 'Klondike. No duelo, mesmo baralho para os dois.', Comp: Paciencia },
   { id: 'cacapalavras', nome: 'Caça-palavras', desc: 'Ache as palavras antes do amigo.', Comp: CacaPalavras },
@@ -142,7 +142,7 @@ export default function Jogos({ conviteId = null, jogoInicial = null }) {
           <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Como funciona a disputa entre dois celulares</summary>
           <ul style={{ marginBottom: 0 }}>
             <li><b>Xadrez:</b> vence quem der xeque-mate ou quando o outro desistir. Afogamento, repetição tripla, regra dos 50 lances e falta de peças dão empate.</li>
-            <li><b>Truco:</b> vence quem chegar primeiro a 12 pontos. Quem recebe um pedido pode aceitar, correr ou aumentar.</li>
+            <li><b>Truco:</b> vence quem (ou o time que) chegar primeiro a 12 pontos. Há também 4 e 6 jogadores em times, com o computador completando as vagas. Quem recebe um pedido pode aceitar, correr ou aumentar.</li>
             <li><b>Memória:</b> jogam por turnos no mesmo tabuleiro. Quem achar um par joga de novo. Vence quem fizer mais pares; igual é empate.</li>
             <li><b>Paciência:</b> os dois recebem o mesmo baralho e jogam ao mesmo tempo. Vence quem fizer mais pontos (completar o jogo dá bônus de tempo).</li>
             <li><b>Caça-palavras:</b> mesmas palavras para os dois. Vence quem achar mais; se empatar, quem achou a última palavra mais rápido.</li>
