@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Carta from './Carta';
+import TrucoEquipes, { ehCodigoEq, novoCodigoEq } from './TrucoEquipes';
 import GritoTruco from './GritoTruco';
 import { EFEITOS, definirVoz, destravarAudio, gritar, somPato, lerPrefs, salvarPrefs, vozLigada } from '@/lib/efeitosTruco';
 import { lerGrito } from '@/lib/gritoGravado';
@@ -12,7 +13,43 @@ import { idCarta } from '@/lib/cartas';
 import { NOME_AUMENTO, PROX, aplicar, decidirIA, manilhaDe, novoJogo, podeRedistribuir, visao } from '@/lib/truco';
 
 export default function Truco({ modo, aoTerminar, auto }) {
-  return modo === 'solo' && !auto ? <TrucoSolo aoTerminar={aoTerminar} /> : <TrucoOnline aoTerminar={aoTerminar} auto={auto} />;
+  const [fmt, setFmt] = useState(2); // 2 = 1 contra 1 · 4 = duas duplas · 6 = dois trios
+  const [codEq, setCodEq] = useState(null); // sala de times online: { codigo, novo }
+  if (auto) return <TrucoOnline aoTerminar={aoTerminar} auto={auto} />;
+  const trocar = (n) => { setFmt(n); setCodEq(null); };
+  const seletor = (
+    <span className="j-modos" role="group" aria-label="Quantos jogadores" style={{ display: 'flex', margin: '0 0 10px' }}>
+      {[[2, '1 contra 1'], [4, '4 jogadores'], [6, '6 jogadores']].map(([n, r]) => (
+        <button key={n} className={`btn mini ${fmt === n ? 'p' : 'o'}`} aria-pressed={fmt === n} onClick={() => trocar(n)}>{r}</button>
+      ))}
+    </span>
+  );
+  let corpo;
+  if (fmt > 2 && modo === 'solo') corpo = <TrucoEquipes key={`s${fmt}`} n={fmt} modo="solo" aoTerminar={aoTerminar} />;
+  else if (fmt > 2 && codEq) corpo = <TrucoEquipes key={`o${fmt}${codEq.codigo}`} n={fmt} modo="dois" aoTerminar={aoTerminar} cod={codEq} />;
+  else if (fmt > 2) corpo = <MenuEquipes n={fmt} aoEscolher={setCodEq} />;
+  else if (modo === 'solo') corpo = <TrucoSolo aoTerminar={aoTerminar} />;
+  else corpo = <TrucoOnline aoTerminar={aoTerminar} entrarEq={(c) => { setFmt(c.length === 5 ? 4 : fmt); setCodEq({ codigo: c, novo: false }); }} />;
+  return <>{!codEq && seletor}{corpo}</>;
+}
+
+// Sala de times online: criar (você é o anfitrião) ou entrar com o código.
+function MenuEquipes({ n, aoEscolher }) {
+  const [entrada, setEntrada] = useState('');
+  return (
+    <div className="j-mesa">
+      <h3>Truco online ({n} jogadores)</h3>
+      <p style={{ color: 'var(--suave)' }}>Você cria a sala e passa o código aos amigos. Lugares vagos são jogados pelo computador. Times alternados: 1º e 3º lugares jogam juntos{n === 6 ? ' (e 5º)' : ''}.</p>
+      <div className="j-acoes"><button className="btn p" onClick={() => aoEscolher({ codigo: novoCodigoEq(), novo: true })}>Criar sala de {n}</button></div>
+      <form className="campo" onSubmit={(e) => { e.preventDefault(); const c = entrada.trim().toUpperCase(); if (ehCodigoEq(c)) aoEscolher({ codigo: c, novo: false }); }}>
+        <label htmlFor="cod-eq">Ou entre com o código da sala (começa com M)</label>
+        <div className="linha" style={{ flexWrap: 'nowrap' }}>
+          <input id="cod-eq" value={entrada} onChange={(e) => setEntrada(e.target.value)} maxLength={5} placeholder="Ex.: MK7QZ" autoCapitalize="characters" autoComplete="off" />
+          <button className="btn s" type="submit" disabled={!ehCodigoEq(entrada.trim().toUpperCase())}>Entrar</button>
+        </div>
+      </form>
+    </div>
+  );
 }
 
 // Avisa o painel (uma vez) quando a partida acaba.
@@ -40,7 +77,7 @@ function TrucoSolo({ aoTerminar }) {
   return <MesaTruco s={s} seat={0} agir={agir} nomes={['Você', 'Computador']} onNovo={() => { enviado.current = false; setS(novoJogo()); }} />;
 }
 
-function TrucoOnline({ aoTerminar, auto }) {
+function TrucoOnline({ aoTerminar, auto, entrarEq }) {
   const [etapa, setEtapa] = useState('menu'); // menu | esperando | jogando
   const [codigo, setCodigo] = useState('');
   const [entrada, setEntrada] = useState('');
@@ -127,7 +164,7 @@ function TrucoOnline({ aoTerminar, auto }) {
         <h3>Truco online (2 jogadores)</h3>
         <p style={{ color: 'var(--suave)' }}>Um jogador cria a sala e passa o código para o outro entrar.</p>
         <div className="j-acoes"><button className="btn p" onClick={() => { const cod = Math.random().toString(36).slice(2, 6).toUpperCase(); sRef.current = null; conectar(cod, 0); }}>Criar sala</button></div>
-        <form className="campo" onSubmit={(e) => { e.preventDefault(); const c = entrada.trim().toUpperCase(); if (c.length >= 4) conectar(c, 1); }}>
+        <form className="campo" onSubmit={(e) => { e.preventDefault(); const c = entrada.trim().toUpperCase(); if (c.length === 5 && c[0] === 'M' && entrarEq) { entrarEq(c); return; } if (c.length >= 4) conectar(c, 1); }}>
           <label htmlFor="cod">Ou entre com um código</label>
           <div className="linha" style={{ flexWrap: 'nowrap' }}>
             <input id="cod" value={entrada} onChange={(e) => setEntrada(e.target.value)} maxLength={6} placeholder="Ex.: K7QZ" autoCapitalize="characters" autoComplete="off" />
