@@ -44,6 +44,20 @@ export default function TrucoEquipes({ n, modo, aoTerminar, cod }) {
 }
 
 function Solo({ n, aoTerminar }) {
+  const [iniciou, setIniciou] = useState(false);
+  if (!iniciou) {
+    return (
+      <div className="j-mesa" style={{ textAlign: 'center' }}>
+        <h3>Truco de {n} jogadores contra o computador</h3>
+        <p>Você joga com {n === 4 ? '1 parceiro do computador contra 2 adversários' : '2 parceiros do computador contra 3 adversários'}. Para jogar com amigos de verdade, use o modo “2 jogadores (online)” e crie uma sala.</p>
+        <div className="j-acoes"><button className="btn p" onClick={() => setIniciou(true)}>Começar</button></div>
+      </div>
+    );
+  }
+  return <SoloJogo n={n} aoTerminar={aoTerminar} />;
+}
+
+function SoloJogo({ n, aoTerminar }) {
   const [s, setS] = useState(() => novoJogoEq(n));
   const enviado = useFim(s, 0, aoTerminar, n);
   const aplicar = useCallback((a) => setS((p) => aplicarEq(p, a)), []);
