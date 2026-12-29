@@ -24,7 +24,7 @@ export async function middleware(req) {
       return ir(tinha ? '/entrar?sessao=expirada' : '/entrar');
     }
     // Uma única consulta ao perfil (antes eram duas). Se a coluna onboarding_em ainda não existe, refaz sem ela.
-    let { data: p, error: e1 } = await sb.from('perfis').select('papel, ativo, bloqueado, onboarding_em').eq('id', user.id).single();
+    let { data: p, error: e1 } = await sb.from('perfis').select('papel, ativo, bloqueado, onboarding_em, cidade').eq('id', user.id).single();
     let semOnboarding = false;
     if (e1 && !p) { semOnboarding = true; ({ data: p } = await sb.from('perfis').select('papel, ativo, bloqueado').eq('id', user.id).single()); }
     if (!p || !p.ativo || p.bloqueado) return ir('/entrar?erro=acesso');
@@ -32,6 +32,8 @@ export async function middleware(req) {
     if (path.startsWith('/host') && !['host', 'admin'].includes(p.papel)) return ir('/app');
     // Cadastro inteligente: quem ainda não respondeu as boas-vindas vai para lá.
     if (path.startsWith('/app') && path !== '/app/boas-vindas' && !semOnboarding && !p.onboarding_em) return ir('/app/boas-vindas');
+    // A cidade é obrigatória: quem já fez as boas-vindas mas ficou sem cidade informa agora (é por ela que avisamos de eventos).
+    if (path.startsWith('/app') && path !== '/app/boas-vindas' && !semOnboarding && p.onboarding_em && !(p.cidade || '').trim()) return ir('/app/boas-vindas');
   }
   return res;
 }

@@ -1,9 +1,10 @@
 'use client';
 import { useRef, useState } from 'react';
 import { criarCliente } from '@/lib/supabase/client';
+import Icone from './Icone';
 
 // Cartão do Início: "Ainda não tem o Panthu na sua cidade?" -> abre uma mensagem pronta e envia ao suporte.
-export default function PanthuMinhaCidade() {
+export default function PanthuMinhaCidade({ tile = false }) {
   const sb = useRef(null);
   const [aberto, setAberto] = useState(false);
   const [cidade, setCidade] = useState('');
@@ -21,10 +22,16 @@ export default function PanthuMinhaCidade() {
   }
 
   return (<>
-    <button type="button" className="ini-cidade" onClick={() => { setAberto(true); setMsg(null); }}>
-      <span aria-hidden="true">📍</span>
-      <span><b>Ainda não tem o Panthu na sua cidade?</b><small>Toque aqui e peça para a gente chegar até você.</small></span>
-    </button>
+    {tile ? (
+      <button type="button" className="ini-tile" onClick={() => { setAberto(true); setMsg(null); }}>
+        <Icone nome="local" /><span>Panthu na minha cidade</span>
+      </button>
+    ) : (
+      <button type="button" className="ini-cidade" onClick={() => { setAberto(true); setMsg(null); }}>
+        <span aria-hidden="true">📍</span>
+        <span><b>Ainda não tem o Panthu na sua cidade?</b><small>Toque aqui e peça para a gente chegar até você.</small></span>
+      </button>
+    )}
     {aberto && (
       <div className="modal-fundo" role="dialog" aria-modal="true" aria-label="Pedir o Panthu na sua cidade" onClick={(e) => { if (e.target === e.currentTarget) setAberto(false); }}>
         <form className="card modal-caixa" onSubmit={enviar}>

@@ -366,3 +366,11 @@ body{background:radial-gradient(1000px 500px at 50% -10%,#1f3a2a,transparent),va
 .musica-linha{align-items:center;gap:12px;flex-wrap:wrap}
 .musica-vol{display:flex;align-items:center;gap:6px;flex:1;min-width:150px;max-width:240px}
 .musica-vol input{flex:1;accent-color:var(--ouro,#D4A93A);min-width:0}
+
+/* Início: saudação + conversa + atalhos em 2 colunas */
+.ini-conversa{margin:14px 0;padding:20px;border-radius:20px;background:rgba(46,92,64,.55);border:1px solid #44583A}
+.ini-conversa h2{font-size:22px;margin:0 0 6px}.ini-conversa p{margin:0 0 14px;color:var(--suave)}.ini-conversa .btn{display:block;text-align:center}
+.ini-pergunta{font-size:19px;margin:18px 0 10px}
+.ini-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ini-tile{display:grid;justify-items:center;align-content:center;gap:10px;min-height:112px;padding:14px 8px;border-radius:18px;border:1px solid #44583A;background:rgba(32,53,40,.75);color:var(--texto);text-decoration:none;font:inherit;font-weight:600;text-align:center;cursor:pointer}
+.ini-tile svg{width:34px;height:34px;color:var(--ouro,#D4A93A);stroke:currentColor}

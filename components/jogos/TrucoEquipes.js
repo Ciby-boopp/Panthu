@@ -6,7 +6,6 @@ import Carta from './Carta';
 import GritoTruco from './GritoTruco';
 import { definirVoz, destravarAudio, somPato, vozLigada } from '@/lib/efeitosTruco';
 import { lerGrito } from '@/lib/gritoGravado';
-import { intensidade } from '@/lib/musicaJogos';
 import { criarCliente } from '@/lib/supabase/client';
 import { ligarPresenca } from '@/lib/presencaJogo';
 import { idCarta } from '@/lib/cartas';
@@ -194,7 +193,6 @@ function Mesa({ s, seat, nomes, agir, onNovo, audioOp, enviarGrito, enviarPato, 
     window.addEventListener('pointerdown', d, { once: true });
     return () => window.removeEventListener('pointerdown', d);
   }, []);
-  useEffect(() => { intensidade(s.pedido ? 1 : 0); return () => intensidade(0); }, [!!s.pedido]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const a = ant.current; ant.current = s;
     if (s.pedido && (!a || !a.pedido || a.pedido.para !== s.pedido.para || a.n !== s.n)) {
