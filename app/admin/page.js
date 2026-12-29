@@ -18,6 +18,7 @@ export default async function Admin() {
   const sb = await criarServidor();
   const { data: r, error } = await sb.rpc('adm_resumo');
   const { count: pedidosHost } = await sb.from('host_pedidos').select('*', { count: 'exact', head: true }).eq('status', 'pendente');
+  const { data: novosCad } = await sb.from('perfis').select('id, nome, cidade, criado_em, onboarding_em').gte('criado_em', new Date(Date.now() - 7 * 86400000).toISOString()).order('criado_em', { ascending: false }).limit(5);
   if (error || !r) {
     return (<>
       <h1 style={{ fontSize: 32 }}>Painel ADM</h1>
@@ -36,6 +37,15 @@ export default async function Admin() {
 
   return (<>
     <header className="adm-topo"><span className="adm-selo">ADM</span><h1>Painel Administrativo</h1><p>Gerencie tudo em um só lugar</p></header>
+    <section className="card" aria-label="Novos cadastros" style={{ borderColor: 'var(--ouro, #D4A93A)' }}>
+      <div className="linha" style={{ justifyContent: 'space-between' }}><h3 style={{ margin: 0 }}>🆕 Quem acabou de entrar</h3><Link href="/admin/cadastros">Ver todos →</Link></div>
+      {(novosCad || []).length === 0 ? <p className="vazio" style={{ margin: '8px 0 0' }}>Ninguém novo nos últimos 7 dias.</p> : (novosCad || []).map((u) => (
+        <div className="item" key={u.id}>
+          <span><Link href={`/admin/usuarios/${u.id}`}><b>{u.nome || 'Sem nome'}</b></Link><small>{u.cidade || 'cidade ainda não informada'}</small></span>
+          <span style={{ textAlign: 'right' }}><small>{new Date(u.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' })}</small></span>
+        </div>
+      ))}
+    </section>
     <nav className="adm-tiles" aria-label="Atalhos do painel">
       {AREAS.filter(([t]) => t !== 'Visão geral').map(([titulo, itens]) => <Link key={titulo} href={itens[0][0]} className="adm-tile"><Icone nome={itens[0][2]} />{titulo}</Link>)}
     </nav>

@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { criarServidor } from '@/lib/supabase/server';
 import ConfirmarBotao from '@/components/ConfirmarBotao';
+import ListaEspera from '@/components/ListaEspera';
 import FavoritoBotao from '@/components/FavoritoBotao';
 import { favoritosDe } from '@/lib/favoritos';
 import Pessoas from '@/components/Pessoas';
@@ -30,6 +31,8 @@ export default async function Evento({ params }) {
   const { data: cardapio } = est ? await sb.from('cardapio_categorias')
     .select('nome, ordem, cardapio_itens(id, nome, descricao, preco, beneficio_panthu, disponivel)')
     .eq('estabelecimento_id', est.id).order('ordem') : { data: [] };
+  const lotado = !confirmado && !!e.capacidade && Number(total ?? 0) >= e.capacidade;
+  const { data: naLista } = lotado ? await sb.rpc('estou_na_lista', { p_evento: id }) : { data: false };
   const podeAvaliar = confirmado && new Date(e.inicio) <= new Date();
   const { data: minhaAval } = podeAvaliar ? await sb.from('avaliacoes').select('nota_geral, organizacao, estrutura, interacao, comentario').eq('evento_id', id).eq('usuario_id', user.id).maybeSingle() : { data: null };
   const [favEv, favEst] = await Promise.all([favoritosDe(sb, user.id, 'evento'), favoritosDe(sb, user.id, 'estabelecimento')]);
@@ -50,7 +53,7 @@ export default async function Evento({ params }) {
       <div className="corpo">
         <div><span className="tag ok">{total ?? 0}{e.capacidade ? ` de ${e.capacidade}` : ''} confirmados</span>{confirmado && <span className="tag ok">Você vai!</span>}{conf?.status === 'presente' && <span className="tag ok">Presença registrada</span>}</div>
         {e.descricao && <p>{e.descricao}</p>}
-        <ConfirmarBotao eventoId={id} usuarioId={user.id} confirmado={confirmado} />
+        {lotado ? <ListaEspera eventoId={id} naLista={!!naLista} /> : <ConfirmarBotao eventoId={id} usuarioId={user.id} confirmado={confirmado} />}
         <div className="j-acoes" style={{ justifyContent: 'flex-start' }}>
           <FavoritoBotao tipo="evento" id={id} inicial={favEv.has(String(id))} rotulo="este encontro" />
           {est?.id && <FavoritoBotao tipo="estabelecimento" id={est.id} inicial={favEst.has(String(est.id))} rotulo={est.nome} />}

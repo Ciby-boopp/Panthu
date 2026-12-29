@@ -1,4 +1,4 @@
-// Edge Function "enviar-push": chamada por Database Webhooks (mensagens, conversa_pedidos, eventos, jogos_convites, pontos_cupons, jogos_alta).
+// Edge Function "enviar-push": chamada por Database Webhooks (mensagens, conversa_pedidos, eventos, jogos_convites, pontos_cupons, jogos_alta, vagas_avisos).
 // Segredos necessários (Edge Functions → Secrets): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, WEBHOOK_SECRET.
 // SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY já existem automaticamente dentro da função.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -11,6 +11,7 @@ const resumo = (t: string) => {
   const limpo = String(t || '').replace(/\s+/g, ' ').trim();
   return limpo.length > 90 ? limpo.slice(0, 89) + '…' : limpo;
 };
+const norm = (s: string) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const primeiroNome = (n: string) => String(n || 'Alguém').trim().split(/\s+/)[0];
 const ok = () => new Response('ok');
 
@@ -25,6 +26,7 @@ Deno.serve(async (req) => {
   let elegiveis: Set<string> | null = null; // null = todos (comunidade)
   let jogoPref = false;
   let jogandoAgora: Set<string> | null = null;
+  let cidadeDe: Set<string> | null = null; // quem recebe o aviso "na sua cidade"
 
   if (corpo.table === 'mensagens') {
     const [{ data: autor }, { data: sala }] = await Promise.all([
@@ -60,19 +62,26 @@ Deno.serve(async (req) => {
     const { data: pessoas } = await sb.from('perfis').select('id, cidade, interesses').eq('ativo', true).eq('bloqueado', false);
     const prefsEv = new Map(((await sb.from('push_prefs').select('usuario_id, eventos_regiao, eventos_interesse')).data || []).map((p: any) => [p.usuario_id, p]));
     const base = `${r.nome || ''} ${r.categoria || ''} ${r.descricao || ''}`.toLowerCase();
-    const endereco = String(est?.endereco || '').toLowerCase();
+    const endereco = norm(est?.endereco || '');
     elegiveis = new Set();
     let motivoRegiao = new Set<string>();
     for (const p of pessoas || []) {
       const pf = prefsEv.get(p.id);
-      const cidade = String(p.cidade || '').trim().toLowerCase();
+      const cidade = norm(p.cidade || '');
       const naRegiao = cidade.length >= 3 && endereco.includes(cidade) && pf?.eventos_regiao !== false;
       const nosInteresses = (p.interesses || []).some((i: string) => base.includes(String(i).toLowerCase())) && pf?.eventos_interesse !== false;
       if (naRegiao || nosInteresses) { elegiveis.add(p.id); if (naRegiao) motivoRegiao.add(p.id); }
     }
     if (!elegiveis.size) return ok();
+    cidadeDe = motivoRegiao;
     titulo = 'Novo encontro para você'; texto = resumo(`${r.nome || 'Encontro'}${est?.nome ? ' · ' + est.nome : ''}`);
     url = `/app/evento/${r.id}`; tag = `evento-${r.id}`;
+  } else if (corpo.table === 'vagas_avisos') {
+    // Abriu uma vaga num evento lotado: avisa só quem estava na lista de espera.
+    const { data: ev } = await sb.from('eventos').select('nome').eq('id', r.evento_id).maybeSingle();
+    titulo = 'Abriu uma vaga! 🎉'; texto = resumo(`${ev?.nome || 'O evento'} tem uma vaga. Confirme sua presença antes que acabe.`);
+    url = `/app/evento/${r.evento_id}`; tag = `vaga-${r.evento_id}`;
+    elegiveis = new Set([r.usuario_id]);
   } else if (corpo.table === 'jogos_convites') {
     if (r.status !== 'pendente') return ok();
     const { data: de } = await sb.from('perfis').select('nome').eq('id', r.de).maybeSingle();
@@ -114,7 +123,8 @@ Deno.serve(async (req) => {
   const mortas: string[] = [];
   await Promise.allSettled(alvos.map(async (s: any) => {
     const semPrevia = corpo.table === 'mensagens' && pref.get(s.usuario_id)?.previa === false;
-    const carga = JSON.stringify({ title: titulo, body: semPrevia ? 'Nova mensagem' : texto, url, tag });
+    const naCidade = !!cidadeDe?.has(s.usuario_id);
+    const carga = JSON.stringify({ title: naCidade ? 'Novo evento na sua cidade' : titulo, body: semPrevia ? 'Nova mensagem' : (naCidade ? `Confira: ${texto}` : texto), url, tag });
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, carga, { TTL: 3600 });
     } catch (e: any) {
