@@ -113,7 +113,12 @@ Deno.serve(async (req) => {
   ]);
   const pref = new Map((prefs || []).map((p: any) => [p.usuario_id, p]));
   const excluidos = new Set((fora || []).map((p: any) => p.id));
-  if (corpo.table === 'mensagens') excluidos.add(r.autor_id);
+  if (corpo.table === 'mensagens') {
+    excluidos.add(r.autor_id);
+    // Quem ocultou esta conversa (Conversas ocultas) não recebe notificação dela.
+    const { data: oc } = await sb.from('conversas_ocultas').select('usuario_id').eq('sala_id', r.sala_id);
+    (oc || []).forEach((x: any) => excluidos.add(x.usuario_id));
+  }
   if (jogandoAgora) jogandoAgora.forEach((id) => excluidos.add(id));
 
   const alvos = (subs || []).filter((s: any) => {

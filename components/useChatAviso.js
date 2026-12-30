@@ -33,17 +33,18 @@ export default function useChatAviso(path) {
     const t = setTimeout(() => setAviso(null), 8000);
     return () => clearTimeout(t);
   }, [aviso, path]);
-  const eu = useRef(null), salaRef = useRef(null), geralRef = useRef(null);
+  const eu = useRef(null), salaRef = useRef(null), geralRef = useRef(null), ocultasRef = useRef(new Set());
 
   const largo = typeof window !== 'undefined' && window.matchMedia('(min-width: 861px)').matches; // no computador /app/chat já abre a comunidade
   const sala = path.match(/^\/app\/chat\/([^/]+)/)?.[1] || (path === '/app/chat' && largo ? geralId : null);
   salaRef.current = sala; geralRef.current = geralId;
 
   const carregar = useCallback(async () => {
-    const [n, p] = await Promise.all([getSb().rpc('nao_lidas'), getSb().rpc('meus_pedidos_recebidos')]);
+    const [n, p, o] = await Promise.all([getSb().rpc('nao_lidas'), getSb().rpc('meus_pedidos_recebidos'), getSb().rpc('oculta_ids')]);
+    if (!o.error && o.data) ocultasRef.current = new Set(o.data.map(String)); // conversas ocultas não contam nem avisam
     if (!n.error && n.data) {
       const m = {};
-      n.data.forEach((x) => { if (String(x.sala_id) !== String(salaRef.current)) m[x.sala_id] = Number(x.total); });
+      n.data.forEach((x) => { if (String(x.sala_id) !== String(salaRef.current) && !ocultasRef.current.has(String(x.sala_id))) m[x.sala_id] = Number(x.total); });
       setMapa(m);
     }
     if (!p.error && p.data) { setPedidos(p.data.length); return p.data; }
@@ -71,6 +72,7 @@ export default function useChatAviso(path) {
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mensagens' }, (p) => {
           const m = p.new;
           if (!m || m.autor_id === eu.current) return;
+          if (ocultasRef.current.has(String(m.sala_id))) return; // conversa oculta: sem aviso, sem contador
           if (String(m.sala_id) === String(salaRef.current)) { getSb().rpc('marcar_lida', { sl: m.sala_id }); return; }
           setMapa((x) => ({ ...x, [m.sala_id]: (x[m.sala_id] || 0) + 1 }));
           avisar({ id: m.id || Date.now(), titulo: 'Nova mensagem', hora: hora(m.criado_em), texto: String(m.texto || '').slice(0, 90), href: `/app/chat/${m.sala_id}` });

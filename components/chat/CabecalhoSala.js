@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Icone from '../Icone';
 import FavoritoBotao from '../FavoritoBotao';
+import OcultarConversa from './OcultarConversa';
 
 export const SUBTITULO = {
   geral: 'Aqui conversa todo mundo do Panthu.',
@@ -19,6 +20,7 @@ export default function CabecalhoSala({ titulo, tipo, salaId, favorito = false }
         <small>{SUBTITULO[chave]}</small>
       </div>
       {salaId && chave !== 'privada' && <span style={{ marginLeft: 'auto' }}><FavoritoBotao tipo="grupo" id={salaId} inicial={favorito} compacto rotulo={titulo} /></span>}
+      {salaId && chave === 'privada' && <OcultarConversa salaId={salaId} />}
     </header>
   );
 }
