@@ -32,25 +32,28 @@ export default function ConversaLista({ ativo }) {
   const [temas, setTemas] = useState([]);
   const [aba, setAba] = useState('todas');
   const [q, setQ] = useState('');
+  const [reveladas, setReveladas] = useState(null); // conversas ocultas mostradas depois de digitar a senha
   const eu = useRef(null);
   const espera = useRef(null);
 
   const carregar = useCallback(async () => {
     try {
       if (!eu.current) { const { data: { user } } = await getSb().auth.getUser(); eu.current = user?.id || null; }
+      getSb().rpc('oculta_ids').then(({ data, error }) => { if (!error) setOcultasIds((data || []).map(String)); }, () => {});
       const [g, c, n, p] = await Promise.all([
         getSb().from('chat_salas').select('id, nome').eq('tipo', 'geral').maybeSingle(),
         getSb().rpc('minhas_conversas'), getSb().rpc('nao_lidas'), getSb().rpc('meus_pedidos_recebidos')
       ]);
       // Grupos temáticos (se o SQL ainda não foi rodado, a lista simplesmente não aparece)
       getSb().rpc('grupos_lista').then(({ data }) => setTemas(data || []), () => {});
+      const ocultasSet = new Set(((await getSb().rpc('oculta_ids')).data || []).map(String));
       const geral = g.data;
       setGeralId(geral?.id || null);
       const nao = {};
       (n.data || []).forEach(x => { nao[x.sala_id] = Number(x.total); });
       const salas = [];
       if (geral) salas.push({ id: geral.id, titulo: geral.nome || 'Comunidade', tipo: 'geral', ultima: null });
-      (c.data || []).forEach(x => { if (x.sala_id !== geral?.id) salas.push({ id: x.sala_id, titulo: x.titulo, tipo: x.tipo, ultima: x.ultima }); });
+      (c.data || []).forEach(x => { if (x.sala_id !== geral?.id && !ocultasSet.has(String(x.sala_id))) salas.push({ id: x.sala_id, titulo: x.titulo, tipo: x.tipo, ultima: x.ultima }); });
       const ult = await Promise.all(salas.map(s =>
         getSb().from('mensagens').select('texto, autor_id, criado_em').eq('sala_id', s.id).order('criado_em', { ascending: false }).limit(1)));
       const lista = salas.map((s, i) => {
@@ -85,6 +88,12 @@ export default function ConversaLista({ ativo }) {
       (!termo || `${i.titulo} ${i.previa}`.toLowerCase().includes(termo)));
   }, [itens, aba, q]);
 
+  // Digitou a senha secreta na busca e apertou Enter: mostra as conversas ocultas (senha errada não mostra nada).
+  const tentarSenha = async (e) => {
+    if (e.key !== 'Enter' || q.trim().length < 4) return;
+    const { data, error } = await getSb().rpc('oculta_abrir', { p_senha: q });
+    if (!error && data && data.length) setReveladas(data);
+  };
   const linha = (i) => {
     const nao = String(i.id) === String(idAtivo) ? 0 : i.nao;
     return (
@@ -105,13 +114,24 @@ export default function ConversaLista({ ativo }) {
     <div className="conv-cab"><h2>Conversas</h2></div>
     <div className="conv-busca busca">
       <Icone nome="busca" />
-      <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar conversas" aria-label="Buscar conversas" />
+      <input type="search" value={q} onChange={e => { setQ(e.target.value); if (reveladas) setReveladas(null); }} onKeyDown={tentarSenha} placeholder="Buscar conversas" aria-label="Buscar conversas" />
     </div>
     <div className="conv-tabs" role="tablist" aria-label="Tipo de conversa">
       {ABAS.map(([v, t]) => <button key={v} type="button" role="tab" aria-selected={aba === v} onClick={() => setAba(v)}>{t}</button>)}
     </div>
     <div className="conv-rol">
       {fixa && linha(fixa)}
+      {reveladas && (
+        <div className="temas" aria-label="Conversas ocultas">
+          <p className="conv-nota" style={{ margin: '4px 0' }}><b>🔒 Conversas ocultas</b> <button type="button" className="link" onClick={() => { setReveladas(null); setQ(''); }}>Fechar</button></p>
+          {reveladas.map((o) => (
+            <Link key={o.sala_id} href={`/app/chat/${o.sala_id}`} className="conv-item">
+              <Avatar nome={o.titulo} tam={44} />
+              <span className="conv-corpo"><span className="conv-linha"><span className="conv-titulo">{o.titulo}</span></span></span>
+            </Link>
+          ))}
+        </div>
+      )}
       {(aba === 'todas' || aba === 'grupos') && !q.trim() && temas.length > 0 && (
         <div className="temas" aria-label="Grupos para conversar">
           <p className="conv-nota" style={{ margin: '4px 0' }}><b>Grupos para conversar</b></p>
