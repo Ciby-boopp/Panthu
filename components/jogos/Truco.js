@@ -5,7 +5,6 @@ import TrucoEquipes, { ehCodigoEq, novoCodigoEq } from './TrucoEquipes';
 import GritoTruco from './GritoTruco';
 import { EFEITOS, definirVoz, destravarAudio, gritar, somPato, lerPrefs, salvarPrefs, vozLigada } from '@/lib/efeitosTruco';
 import { lerGrito } from '@/lib/gritoGravado';
-import { intensidade } from '@/lib/musicaJogos';
 import Link from 'next/link';
 import { criarCliente } from '@/lib/supabase/client';
 import { ligarPresenca } from '@/lib/presencaJogo';
@@ -201,7 +200,6 @@ function MesaTruco({ s, seat, agir, nomes, onNovo, audioOp, enviarGrito, enviarP
     window.addEventListener('pointerdown', d, { once: true });
     return () => window.removeEventListener('pointerdown', d);
   }, []);
-  useEffect(() => { intensidade(s.pedido ? 1 : 0); return () => intensidade(0); }, [!!s.pedido]); // eslint-disable-line react-hooks/exhaustive-deps
   const mudarZ = (n) => { const novo = { ...zp, ...n }; setZp(novo); salvarPrefs(novo); };
   // Detecta o que acabou de acontecer na mesa e mostra a tela do grito (truco, quero ou correu).
   useEffect(() => {

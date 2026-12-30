@@ -13,7 +13,7 @@ export default async function Inicio() {
   const sb = await criarServidor();
   const { data: { user } } = await sb.auth.getUser();
   const { data: perfil } = await sb.from('perfis').select('nome').eq('id', user.id).single();
-  const { data: eventos } = await sb.from('eventos').select('id, nome, inicio, banner_url, estabelecimentos(nome)').gte('inicio', new Date().toISOString()).order('inicio').limit(3);
+  const { data: eventos } = await sb.from('eventos').select('id, nome, inicio, banner_url, estabelecimentos(nome)').gte('inicio', new Date().toISOString()).order('inicio').limit(6);
   const { data: pessoas } = await sb.rpc('pessoas_para_jogar');
   const lista = eventos || [];
   return (<div className="pag-larga">
@@ -25,14 +25,19 @@ export default async function Inicio() {
       <Icone nome="busca" />
       <input type="search" name="q" placeholder="Buscar eventos, pessoas…" aria-label="Buscar eventos" />
     </form>
-    <section className="ini-hero" aria-label="Destaque">
-      <div>
-        <h2>Encontre eventos perto de você!</h2>
-        <p>Faça novas conexões e aproveite cada momento.</p>
-        <Link className="btn ouro" href="/app/proximo">Explorar →</Link>
-      </div>
+    <section className="ini-conversa" aria-label="Comunidade">
+      <h2>Uma boa conversa pode começar hoje.</h2>
+      <p>Conheça pessoas que também valorizam novas amizades.</p>
+      <Link className="btn ouro" href="/app/chat">Conhecer a comunidade</Link>
     </section>
-    <div className="linha ini-sec"><h2>Eventos em destaque</h2><Link href="/app/eventos">Ver todos →</Link></div>
+    <h2 className="ini-pergunta">O que você gostaria de fazer?</h2>
+    <div className="ini-tiles">
+      <Link href="/app/chat" className="ini-tile"><Icone nome="chat" /><span>Conversar</span></Link>
+      <Link href="/app/buscar" className="ini-tile"><Icone nome="usuarios" /><span>Conhecer pessoas</span></Link>
+      <Link href="/app/jogos" className="ini-tile"><Icone nome="jogos" /><span>Jogar</span></Link>
+      <PanthuMinhaCidade tile />
+    </div>
+    <div className="linha ini-sec"><h2>Próximos eventos</h2><Link href="/app/eventos">Ver todos →</Link></div>
     {lista.length === 0 ? <div className="card vazio">Nenhum encontro marcado ainda. Assim que houver um, ele aparece aqui.</div> : lista.map((e) => (
       <Link key={e.id} href={`/app/evento/${e.id}`} className="ev-card ev-mini" style={{ textDecoration: 'none', color: 'inherit' }}>
         <span className="ev-link">
@@ -49,8 +54,5 @@ export default async function Inicio() {
         ))}
       </div>
     )}
-    <Link href="/app/buscar" className="ini-jogos"><span aria-hidden="true">🔎</span><span><b>Encontrar pessoas</b><small>Escolha a cidade, digite o nome e adicione como amigo.</small></span></Link>
-    <PanthuMinhaCidade />
-    <Link href="/app/jogos" className="ini-jogos"><span aria-hidden="true">🏆</span><span><b>Desafie seus amigos!</b><small>Jogue, ganhe pontos e brindes na comunidade.</small></span></Link>
   </div>);
 }

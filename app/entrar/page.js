@@ -34,6 +34,10 @@ export default function Entrar() {
   const [carregando, setC] = useState(false);
   const router = useRouter();
   const [reenviar, setReenviar] = useState('');
+  // Captcha simples (prova de que é uma pessoa): uma continha sorteada a cada cadastro.
+  const [cap, setCap] = useState({ a: 0, b: 0 });
+  const novoCap = () => setCap({ a: 2 + Math.floor(Math.random() * 8), b: 2 + Math.floor(Math.random() * 8) });
+  useEffect(() => { if (modo === 'cadastro') novoCap(); }, [modo]);
   // Avisos vindos de redirecionamentos (link inválido, sessão expirada, acesso negado).
   useEffect(() => {
     try {
@@ -76,6 +80,7 @@ export default function Entrar() {
         else { setReenviar(''); setMsg({ t: 'erro', m: 'E-mail ou senha incorretos.' }); }
       } else { router.replace('/app'); router.refresh(); return; }
     } else if (modo === 'cadastro') {
+      if (Number(String(f.get('captcha') || '').trim()) !== cap.a + cap.b) { setMsg({ t: 'erro', m: 'A conta da verificação não está certa. Tente de novo.' }); novoCap(); setC(false); return; }
       if (f.get('diretrizes') !== 'on') { setMsg({ t: 'erro', m: 'Para criar a conta, é preciso aceitar as Diretrizes da Comunidade.' }); setC(false); return; }
       if (!senhaForte(senha)) { setMsg({ t: 'erro', m: SENHA_REGRA }); setC(false); return; }
       const { data, error } = await sb.auth.signUp({
@@ -104,6 +109,9 @@ export default function Entrar() {
           </>)}
           <div className="campo"><label htmlFor="email">E-mail</label><input id="email" name="email" type="email" required autoComplete="email" /></div>
           {modo !== 'recuperar' && <div className="campo"><label htmlFor="senha">Senha</label><SenhaInput id="senha" forte={modo === 'cadastro'} autoComplete={modo === 'login' ? 'current-password' : 'new-password'} /></div>}
+          {modo === 'cadastro' && cap.a > 0 && (
+            <div className="campo"><label htmlFor="captcha">Verificação: quanto é {cap.a} + {cap.b}?</label><input id="captcha" name="captcha" inputMode="numeric" pattern="[0-9]*" required autoComplete="off" /></div>
+          )}
           {modo === 'cadastro' && (
             <label className="campo" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14 }}>
               <input type="checkbox" name="diretrizes" required style={{ width: 20, height: 20, marginTop: 2, flex: 'none' }} />

@@ -24,6 +24,7 @@ export default function BoasVindas({ perfil, editar = false }) {
 
   async function salvar(e) {
     e.preventDefault(); setMsg(null);
+    if (cidade.trim().length < 2) { setMsg('Informe a cidade onde você mora para continuar.'); return; }
     if (!editar && (!regras || !priv)) { setMsg('Para continuar, aceite as regras de convivência e a política de privacidade.'); return; }
     setC(true);
     const sb = (sbRef.current ||= criarCliente());
@@ -34,7 +35,7 @@ export default function BoasVindas({ perfil, editar = false }) {
         if (data === 'invalido') setMsg('O código de indicação não existe. Seguimos sem ele.');
       }
       const agora = new Date().toISOString();
-      const dados = { cidade: cidade.trim() || null, interesses, hobbies, procura };
+      const dados = { cidade: cidade.trim(), interesses, hobbies, procura };
       if (!editar) Object.assign(dados, { regras_aceitas_em: agora, privacidade_aceita_em: agora, versao_termos: VERSAO_TERMOS, onboarding_em: agora });
       const { error } = await sb.from('perfis').update(dados).eq('id', perfil.id);
       if (error) throw error;
@@ -51,7 +52,7 @@ export default function BoasVindas({ perfil, editar = false }) {
       {!editar && <><h1 style={{ fontSize: 30 }}>Bem-vindo ao Panthu!</h1>
         <p style={{ color: 'var(--suave)' }}>Conte um pouco sobre você para sugerirmos encontros e pessoas que combinam com o seu jeito. Leva 1 minuto.</p></>}
       {editar && <h3>Meus gostos</h3>}
-      <div className="campo"><label htmlFor="cidade">Em que cidade você mora?</label><input id="cidade" value={cidade} onChange={(e) => setCidade(e.target.value)} maxLength={80} placeholder="Ex.: Campinas" autoComplete="address-level2" /></div>
+      <div className="campo"><label htmlFor="cidade">Em que cidade você mora? (obrigatório)</label><input id="cidade" required minLength={2} value={cidade} onChange={(e) => setCidade(e.target.value)} maxLength={80} placeholder="Ex.: Campinas" autoComplete="address-level2" /></div>
       <ChipsSelect rotulo="Seus interesses" opcoes={INTERESSES} valor={interesses} onChange={setInteresses} />
       <ChipsSelect rotulo="Seus hobbies" opcoes={HOBBIES} valor={hobbies} onChange={setHobbies} />
       <ChipsSelect rotulo="O que você procura na comunidade?" opcoes={PROCURA} valor={procura} onChange={setProcura} />
