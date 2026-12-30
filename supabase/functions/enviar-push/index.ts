@@ -1,4 +1,4 @@
-// Edge Function "enviar-push": chamada por Database Webhooks (mensagens, conversa_pedidos, eventos, jogos_convites, pontos_cupons, jogos_alta, vagas_avisos).
+// Edge Function "enviar-push": chamada por Database Webhooks (mensagens, conversa_pedidos, eventos, jogos_convites, pontos_cupons, jogos_alta, vagas_avisos, avisos_push).
 // Segredos necessários (Edge Functions → Secrets): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, WEBHOOK_SECRET.
 // SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY já existem automaticamente dentro da função.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -81,6 +81,10 @@ Deno.serve(async (req) => {
     const { data: ev } = await sb.from('eventos').select('nome').eq('id', r.evento_id).maybeSingle();
     titulo = 'Abriu uma vaga! 🎉'; texto = resumo(`${ev?.nome || 'O evento'} tem uma vaga. Confirme sua presença antes que acabe.`);
     url = `/app/evento/${r.evento_id}`; tag = `vaga-${r.evento_id}`;
+    elegiveis = new Set([r.usuario_id]);
+  } else if (corpo.table === 'avisos_push') {
+    // Aviso simples escrito pelo banco (ex.: "como foi o evento?").
+    titulo = String(r.titulo || 'Panthu'); texto = resumo(r.texto); url = String(r.url || '/app'); tag = String(r.tag || `aviso-${r.id}`);
     elegiveis = new Set([r.usuario_id]);
   } else if (corpo.table === 'jogos_convites') {
     if (r.status !== 'pendente') return ok();

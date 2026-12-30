@@ -15,6 +15,7 @@ export default async function Inicio() {
   const { data: perfil } = await sb.from('perfis').select('nome').eq('id', user.id).single();
   const { data: eventos } = await sb.from('eventos').select('id, nome, inicio, banner_url, estabelecimentos(nome)').gte('inicio', new Date().toISOString()).order('inicio').limit(6);
   const { data: pessoas } = await sb.rpc('pessoas_para_jogar');
+  const { data: paraAvaliar } = await sb.rpc('eventos_para_avaliar');
   const lista = eventos || [];
   return (<div className="pag-larga">
     <header className="ini-saudacao">
@@ -25,6 +26,11 @@ export default async function Inicio() {
       <Icone nome="busca" />
       <input type="search" name="q" placeholder="Buscar eventos, pessoas…" aria-label="Buscar eventos" />
     </form>
+    {(paraAvaliar || []).map((a) => (
+      <Link key={a.evento_id} href={`/app/evento/${a.evento_id}#avaliar`} className="ini-jogos" style={{ borderColor: 'var(--ouro, #D4A93A)' }}>
+        <span aria-hidden="true">💚</span><span><b>Como foi “{a.nome}”?</b><small>Conte se você gostou: sua opinião ajuda muito.</small></span>
+      </Link>
+    ))}
     <section className="ini-conversa" aria-label="Comunidade">
       <h2>Uma boa conversa pode começar hoje.</h2>
       <p>Conheça pessoas que também valorizam novas amizades.</p>
