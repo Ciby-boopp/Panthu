@@ -6,6 +6,7 @@ import Logo from './Logo';
 import Sair from './Sair';
 import Icone from './Icone';
 import useChatAviso from './useChatAviso';
+import Sino from './Sino';
 import RegistrarAtividade from './RegistrarAtividade';
 
 const ATALHOS = [
@@ -44,7 +45,7 @@ export default function Topo({ papel }) {
       <nav className="nav" aria-label="Principal">{itens.map(aba)}</nav>
       <div className="acoes">
         <button type="button" className="icone-btn mais-topo" aria-label="Mais atalhos" aria-expanded={menu} onClick={() => setMenu((m) => !m)}><span aria-hidden="true">{menu ? '×' : '☰'}</span></button>
-        <Link href="/app/chat" className="icone-btn sino" aria-label={nao > 0 ? `Notificações: ${nao} novas` : 'Notificações'}><Icone nome="alerta" />{nao > 0 && <span className="selo">{nao > 9 ? '9+' : nao}</span>}</Link>
+        <Sino mensagens={nao} />
         <span className="nav-sair"><Sair /></span>
       </div>
     </div></header>
