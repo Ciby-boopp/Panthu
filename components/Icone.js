@@ -18,6 +18,7 @@ const D = {
   enviar: <><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></>,
   voltar: <path d="M15 5l-7 7 7 7"/>,
   emoji: <><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 007 0M9 9.5h.01M15 9.5h.01"/></>,
+  sino: <><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 004 0"/></>,
   alerta: <><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.5"/></>,
 };
 export default function Icone({ nome, className = '' }) {
