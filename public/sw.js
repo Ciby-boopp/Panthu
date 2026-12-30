@@ -8,7 +8,9 @@ self.addEventListener('push', (event) => {
   // Se o app já está aberto e visível, o aviso aparece dentro dele: não empilha notificação no celular.
   event.waitUntil((async () => {
     const abertas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    if (abertas.some((c) => c.visibilityState === 'visible' && c.url.startsWith(self.location.origin))) return;
+    // No iPhone todo push precisa virar notificação, senão o sistema pode cancelar a inscrição do aparelho.
+    const ios = /iPad|iPhone|iPod/.test(self.navigator.userAgent);
+    if (!ios && abertas.some((c) => c.visibilityState === 'visible' && c.url.startsWith(self.location.origin))) return;
     await self.registration.showNotification(d.title || 'Panthu', {
     body: d.body || '',
     icon: '/icone-192.png',
@@ -29,9 +31,7 @@ self.addEventListener('notificationclick', (event) => {
     const abertas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of abertas) {
       if (c.url.startsWith(self.location.origin) && 'focus' in c) {
-        await c.focus();
-        if ('navigate' in c) { try { await c.navigate(alvo); } catch {} }
-        return;
+        try { await c.focus(); await c.navigate(alvo); return; } catch { break; } // sem controle da janela: abre outra
       }
     }
     await self.clients.openWindow(alvo);
