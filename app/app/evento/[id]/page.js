@@ -62,7 +62,7 @@ export default async function Evento({ params }) {
         {mapa && <a className="btn o" href={mapa} target="_blank" rel="noopener noreferrer">Ver no mapa</a>}
       </div>
     </div>
-    {podeAvaliar && <AvaliarEvento eventoId={id} usuarioId={user.id} inicial={minhaAval} />}
+    {podeAvaliar && <div id="avaliar"><AvaliarEvento eventoId={id} usuarioId={user.id} inicial={minhaAval} /></div>}
     {mesa && mesa.length > 0 && (
       <div className="card" style={{ borderColor: 'var(--ouro)', borderWidth: 2 }}>
         <p style={{ margin: 0, color: 'var(--suave)' }}>Rodada {mesa[0].rodada_numero}</p>
