@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { criarCliente } from '@/lib/supabase/client';
 
 // Mensagens automáticas do Panthu: boas-vindas, "hora de papear", pergunta pós-evento e resumo mensal por e-mail (tudo em adm_config).
-export default function MensagensAuto({ inicial, admins }) {
+export default function MensagensAuto({ inicial }) {
   const sb = useRef(null);
   const cli = () => (sb.current ||= criarCliente());
   const [f, setF] = useState(inicial);
@@ -32,21 +32,16 @@ export default function MensagensAuto({ inicial, admins }) {
 
   return (<>
     <section className="card">
-      <h3>1. Boas-vindas da Fundadora</h3>
-      <p style={{ color: 'var(--suave)' }}>Assim que alguém cria a conta, recebe esta mensagem numa conversa privada com a pessoa escolhida. Use <b>{'{nome}'}</b> para o primeiro nome de quem entrou.</p>
-      <div className="campo"><label htmlFor="fund">Quem envia</label>
-        <select id="fund" value={f.fundadora_id} onChange={(e) => set('fundadora_id', e.target.value)}>
-          <option value="">O administrador mais antigo (automático)</option>
-          {admins.map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}
-        </select></div>
+      <h3>1. Boas-vindas da Equipe Panthu</h3>
+      <p style={{ color: 'var(--suave)' }}>Assim que alguém cria a conta, recebe esta mensagem numa conversa privada, enviada pela <b>Equipe Panthu</b>. Use <b>{'{nome}'}</b> para o primeiro nome de quem entrou.</p>
       <div className="campo"><label htmlFor="txt">Mensagem</label><textarea id="txt" rows={7} maxLength={1500} value={f.boas_vindas_texto} onChange={(e) => set('boas_vindas_texto', e.target.value)} /></div>
       <Msg k="bv" />
-      <button className="btn p" disabled={c === 'bv'} onClick={() => salvar('bv', ['fundadora_id', 'boas_vindas_texto'], () => (f.boas_vindas_texto.trim().length < 5 ? 'Escreva a mensagem de boas-vindas.' : null))}>{c === 'bv' ? 'Salvando…' : 'Salvar'}</button>
+      <button className="btn p" disabled={c === 'bv'} onClick={() => salvar('bv', ['boas_vindas_texto'], () => (f.boas_vindas_texto.trim().length < 5 ? 'Escreva a mensagem de boas-vindas.' : null))}>{c === 'bv' ? 'Salvando…' : 'Salvar'}</button>
     </section>
 
     <section className="card">
       <h3>2. “Hora de papear” na comunidade</h3>
-      <p style={{ color: 'var(--suave)' }}>Todos os dias às <b>19:30</b> (horário de Brasília) o Panthu publica esta mensagem na comunidade, no nome da Fundadora, para animar a conversa.</p>
+      <p style={{ color: 'var(--suave)' }}>Todos os dias às <b>19:30</b> (horário de Brasília) o Panthu publica esta mensagem na comunidade, no nome da Equipe Panthu, para animar a conversa.</p>
       <Liga campo="papear_ativo" rotulo="Enviar todos os dias" />
       <div className="campo"><label htmlFor="pap">Mensagem</label><input id="pap" maxLength={300} value={f.papear_texto} onChange={(e) => set('papear_texto', e.target.value)} /></div>
       <Msg k="pap" />
