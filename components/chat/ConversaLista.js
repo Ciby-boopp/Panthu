@@ -77,12 +77,29 @@ export default function ConversaLista({ ativo }) {
   useEffect(() => { const t = setTimeout(carregar, 1200); return () => clearTimeout(t); }, [ativo, carregar]);
 
   const idAtivo = ativo || geralId;
+  const fixa = useMemo(() => (itens || []).find(i => i.tipo === 'geral') || null, [itens]); // a Comunidade fica sempre no topo
   const visiveis = useMemo(() => {
     const termo = q.trim().toLowerCase();
-    return (itens || []).filter(i =>
+    return (itens || []).filter(i => i.tipo !== 'geral' &&
       (aba === 'todas' || (aba === 'grupos' ? ['geral', 'evento'].includes(i.tipo) : !['geral', 'evento'].includes(i.tipo))) &&
       (!termo || `${i.titulo} ${i.previa}`.toLowerCase().includes(termo)));
   }, [itens, aba, q]);
+
+  const linha = (i) => {
+    const nao = String(i.id) === String(idAtivo) ? 0 : i.nao;
+    return (
+      <Link key={i.id} href={`/app/chat/${i.id}`} className="conv-item" aria-current={i.id === idAtivo ? 'page' : undefined}>
+        {i.tipo === 'geral' || i.tipo === 'evento'
+          ? <span className="conv-ico" aria-hidden="true"><Icone nome="usuarios" /></span>
+          : <Avatar nome={i.titulo} tam={44} />}
+        <span className="conv-corpo">
+          <span className="conv-linha"><span className="conv-titulo">{i.tipo === 'geral' ? '📌 ' : ''}{i.titulo}</span><span className="conv-hora">{rotuloHora(i.quando)}</span></span>
+          <span className="conv-linha"><span className="conv-previa">{i.previa || 'Sem mensagens ainda'}</span>
+            {nao > 0 && <span className="conv-badge" aria-label={`${nao} mensagens novas`}>{nao > 99 ? '99+' : nao}</span>}</span>
+        </span>
+      </Link>
+    );
+  };
 
   return (<>
     <div className="conv-cab"><h2>Conversas</h2></div>
@@ -94,6 +111,7 @@ export default function ConversaLista({ ativo }) {
       {ABAS.map(([v, t]) => <button key={v} type="button" role="tab" aria-selected={aba === v} onClick={() => setAba(v)}>{t}</button>)}
     </div>
     <div className="conv-rol">
+      {fixa && linha(fixa)}
       {(aba === 'todas' || aba === 'grupos') && !q.trim() && temas.length > 0 && (
         <div className="temas" aria-label="Grupos para conversar">
           <p className="conv-nota" style={{ margin: '4px 0' }}><b>Grupos para conversar</b></p>
@@ -115,23 +133,9 @@ export default function ConversaLista({ ativo }) {
       {itens !== null && visiveis.length === 0 && (
         <p className="conv-nota">{q ? 'Nenhuma conversa encontrada.' : aba === 'diretas'
           ? 'Nenhuma conversa privada ainda. Toque em Conversar no perfil de quem vai ao mesmo evento que você.'
-          : aba === 'grupos' ? 'Nenhum grupo ainda. Confirme presença em um encontro para entrar no chat dele.' : 'Nenhuma conversa ainda.'}</p>
+          : aba === 'grupos' ? 'Nenhum grupo ainda. Confirme presença em um encontro para entrar no chat dele.' : 'Nenhuma outra conversa ainda.'}</p>
       )}
-      {visiveis.map(i => {
-        const nao = String(i.id) === String(idAtivo) ? 0 : i.nao;
-        return (
-          <Link key={i.id} href={`/app/chat/${i.id}`} className="conv-item" aria-current={i.id === idAtivo ? 'page' : undefined}>
-            {i.tipo === 'geral' || i.tipo === 'evento'
-              ? <span className="conv-ico" aria-hidden="true"><Icone nome="usuarios" /></span>
-              : <Avatar nome={i.titulo} tam={44} />}
-            <span className="conv-corpo">
-              <span className="conv-linha"><span className="conv-titulo">{i.titulo}</span><span className="conv-hora">{rotuloHora(i.quando)}</span></span>
-              <span className="conv-linha"><span className="conv-previa">{i.previa || 'Sem mensagens ainda'}</span>
-                {nao > 0 && <span className="conv-badge" aria-label={`${nao} mensagens novas`}>{nao > 99 ? '99+' : nao}</span>}</span>
-            </span>
-          </Link>
-        );
-      })}
+      {visiveis.map(linha)}
     </div>
   </>);
 }

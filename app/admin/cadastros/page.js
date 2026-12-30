@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { criarServidor } from '@/lib/supabase/server';
 import AdmAbas from '@/components/admin/AdmAbas';
 import { dataHora } from '@/lib/adm';
+import ConversarBotao from '@/components/admin/ConversarBotao';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Cadastros e acessos' };
 export default async function Page() {
@@ -17,7 +18,7 @@ export default async function Page() {
         <div className="item" key={u.id}>
           <span><Link href={`/admin/usuarios/${u.id}`}><b>{u.nome}</b></Link> <span className="tag">{u.papel}</span>{u.bloqueado && <span className="tag erro">bloqueado</span>}{!u.ativo && <span className="tag">inativo</span>}
             <small>{u.email}{u.cidade ? ` · ${u.cidade}` : ''}</small></span>
-          <span style={{ textAlign: 'right' }}><small>{dataHora(u.criado_em)}</small>{'onboarding_em' in u && <span className={`tag ${u.onboarding_em ? 'ok' : ''}`}>{u.onboarding_em ? 'cadastro completo' : 'falta boas-vindas'}</span>}</span>
+          <span style={{ textAlign: 'right', display: 'grid', gap: 4, justifyItems: 'end' }}><ConversarBotao id={u.id} /><small>{dataHora(u.criado_em)}</small>{'onboarding_em' in u && <span className={`tag ${u.onboarding_em ? 'ok' : ''}`}>{u.onboarding_em ? 'cadastro completo' : 'falta boas-vindas'}</span>}</span>
         </div>
       ))}
     </section>

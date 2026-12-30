@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { criarServidor } from '@/lib/supabase/server';
 import UsuarioAcoes from '@/components/admin/UsuarioAcoes';
 import { quando } from '@/lib/util';
+import ConversarBotao from '@/components/admin/ConversarBotao';
 export const dynamic = 'force-dynamic';
 const rotulo = { confirmado: 'Confirmado', cancelado: 'Cancelado', presente: 'Participou' };
 export default async function Usuario({ params }) {
@@ -16,6 +17,7 @@ export default async function Usuario({ params }) {
   const { data: hist } = await sb.from('confirmacoes').select('status, eventos(nome, inicio)').eq('usuario_id', id).order('criado_em', { ascending: false });
   return (<>
     <h1 style={{ fontSize: 30 }}>{perfil.nome}</h1>
+    {user.id !== id && <p><ConversarBotao id={id} rotulo="💬 Conversar com esta pessoa" classe="btn p" /></p>}
     <div className="card">
       <span className={`tag ${perfil.papel !== 'participante' ? 'ok' : ''}`}>{perfil.papel}</span>
       {perfil.bloqueado && <span className="tag" style={{ background: '#FFE1E8', color: '#8A1033' }}>bloqueado</span>}

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Icone from '@/components/Icone';
 import { AREAS } from '@/lib/adm';
 import { criarServidor } from '@/lib/supabase/server';
+import ConversarBotao from '@/components/admin/ConversarBotao';
 export const dynamic = 'force-dynamic';
 
 const num = (n) => Number(n || 0).toLocaleString('pt-BR');
@@ -41,8 +42,8 @@ export default async function Admin() {
       <div className="linha" style={{ justifyContent: 'space-between' }}><h3 style={{ margin: 0 }}>🆕 Quem acabou de entrar</h3><Link href="/admin/cadastros">Ver todos →</Link></div>
       {(novosCad || []).length === 0 ? <p className="vazio" style={{ margin: '8px 0 0' }}>Ninguém novo nos últimos 7 dias.</p> : (novosCad || []).map((u) => (
         <div className="item" key={u.id}>
-          <span><Link href={`/admin/usuarios/${u.id}`}><b>{u.nome || 'Sem nome'}</b></Link><small>{u.cidade || 'cidade ainda não informada'}</small></span>
-          <span style={{ textAlign: 'right' }}><small>{new Date(u.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' })}</small></span>
+          <span><b>{u.nome || 'Sem nome'}</b><small>{u.cidade || 'cidade ainda não informada'}</small></span>
+          <span style={{ textAlign: 'right', display: 'grid', gap: 4, justifyItems: 'end' }}><ConversarBotao id={u.id} /><Link href={`/admin/usuarios/${u.id}`} style={{ fontSize: 13 }}>Gerenciar</Link><small>{new Date(u.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' })}</small></span>
         </div>
       ))}
     </section>
